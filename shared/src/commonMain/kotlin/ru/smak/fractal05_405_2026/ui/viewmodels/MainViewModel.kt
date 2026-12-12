@@ -6,33 +6,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
-import ru.smak.fractal05_405_2026.application.Converter
-import ru.smak.fractal05_405_2026.domain.DynamicIterationsCalculator
-import ru.smak.fractal05_405_2026.domain.Plane
-import ru.smak.fractal05_405_2026.domain.FractalType
-import ru.smak.fractal05_405_2026.domain.ColorSchemeType
-import ru.smak.fractal05_405_2026.domain.RenderConfig
+import ru.smak.fractal05_405_2026.domain.plane.Converter
+import ru.smak.fractal05_405_2026.domain.math.DynamicIterationsCalculator
+import ru.smak.fractal05_405_2026.domain.plane.Plane
+import ru.smak.fractal05_405_2026.domain.math.FractalType
+import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
+import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
-import ru.smak.fractal05_405_2026.domain.Complex
-import kotlin.collections.copy
 
 class MainViewModel(
     baseNMax: Int = 200,
 ) : ViewModel() {
+    private var basePlane: Plane = Plane(
+        -2.0,
+        1.0,
+        -1.0,
+        1.0)
     private val undoHistory = mutableListOf<Plane>()
     private var actionStartPlane: Plane? = null
 
     var canUndo by mutableStateOf(false)
         private set
 
-    var plane: Plane by mutableStateOf(
-        Plane(
-            -2.0,
-            1.0,
-            -1.0,
-            1.0
-        )
-    )
+    var plane: Plane by mutableStateOf(basePlane.copy())
 
     val currentRenderConfig: RenderConfig
         get() = RenderConfig(currentNMax, rSquared, currentFormulaType, currentColorType)
@@ -109,6 +105,10 @@ class MainViewModel(
         canUndo = undoHistory.isNotEmpty()
     }
 
+    private fun updatePlane() {
+        plane = basePlane.recomputePlane(plane.width, plane.height)
+    }
+
     fun startPan(point: Offset) {
         beginUserAction()
         panLastPoint = point
@@ -131,12 +131,13 @@ class MainViewModel(
         val dxCrt = -(dxScr / plane.xDen)
         val dyCrt =  (dyScr / plane.yDen)
 
-        plane = plane.copy(
-            xMin = plane.xMin + dxCrt,
-            xMax = plane.xMax + dxCrt,
-            yMin = plane.yMin + dyCrt,
-            yMax = plane.yMax + dyCrt,
+        basePlane = basePlane.copy(
+            xMin = basePlane.xMin + dxCrt,
+            xMax = basePlane.xMax + dxCrt,
+            yMin = basePlane.yMin + dyCrt,
+            yMax = basePlane.yMax + dyCrt,
         )
+        updatePlane()
     }
 
     fun setDynamicIterations(enabled: Boolean) {
@@ -151,6 +152,7 @@ class MainViewModel(
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
+        updatePlane()
     }
 
     fun addSelectionPoint(point: Offset) {
@@ -169,9 +171,12 @@ class MainViewModel(
             val yMax = Converter.yScrToCrt(selectionRect.topLeft!!.y, plane)
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
-            if (xMin != xMax && yMin != yMax) {
-                plane = plane.copy(xMin, xMax, yMin, yMax)
-            }
+            basePlane = basePlane.copy(
+                xMin = xMin,
+                xMax = xMax,
+                yMin = yMin,
+                yMax = yMax)
+            updatePlane()
         }
         selectionRect = selectionRect.clear()
         finishUserAction()
@@ -185,9 +190,15 @@ class MainViewModel(
             val xMax = Converter.xScrToCrt(selectionRect.bottomRight!!.x, plane)
             val yMin = Converter.yScrToCrt(selectionRect.bottomRight!!.y, plane)
 
-            if (xMin != xMax && yMin != yMax) {
-                plane = plane.copy(xMin, xMax, yMin, yMax)
-            }
+            basePlane = basePlane.copy(
+                xMin = xMin,
+                xMax = xMax,
+                yMin = yMin,
+                yMax = yMax)
+            updatePlane()
+//            if (xMin != xMax && yMin != yMax) {
+//                plane = plane.copy(xMin, xMax, yMin, yMax)
+//            }
 
         }
 
