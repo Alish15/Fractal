@@ -14,13 +14,14 @@ class JuliaViewModel(
 ) : ViewModel() {
 
     var nMax: Int by mutableStateOf(baseNMax)
+    private val basePlane = Plane(-1.0, 2.0, -1.0, 1.0)
 
-    var plane: Plane by mutableStateOf(
-        Plane(-1.5, 1.5, -1.5, 1.5)
-    )
+    var plane: Plane by mutableStateOf(basePlane.copy())
 
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = plane.copy(width = size.width, height = size.height)
+        plane = basePlane.recomputePlane(plane.width, plane.height)
     }
+
 }
