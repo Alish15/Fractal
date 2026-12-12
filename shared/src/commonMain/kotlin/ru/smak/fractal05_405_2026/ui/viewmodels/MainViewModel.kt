@@ -13,6 +13,7 @@ import ru.smak.fractal05_405_2026.domain.math.FractalType
 import ru.smak.fractal05_405_2026.domain.color.ColorSchemeType
 import ru.smak.fractal05_405_2026.domain.model.RenderConfig
 import ru.smak.fractal05_405_2026.ui.rendering.Rect
+import ru.smak.fractal05_405_2026.domain.math.Complex
 
 class MainViewModel(
     baseNMax: Int = 200,

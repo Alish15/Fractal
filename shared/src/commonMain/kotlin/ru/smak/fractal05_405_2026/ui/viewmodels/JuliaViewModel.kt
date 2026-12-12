@@ -5,8 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
-import ru.smak.fractal05_405_2026.domain.Complex
-import ru.smak.fractal05_405_2026.domain.Plane
+import ru.smak.fractal05_405_2026.domain.math.Complex
+import ru.smak.fractal05_405_2026.domain.plane.Plane
 
 class JuliaViewModel(
     val c: Complex,
